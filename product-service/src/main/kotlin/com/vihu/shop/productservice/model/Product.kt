@@ -1,8 +1,14 @@
 package com.vihu.shop.productservice.model
 
-data class Product(
-    val id: Long,
-    val name: String,
-    val price: Double,
-    val category: String
+import jakarta.persistence.*
+
+@Entity
+@Table(name = "products")
+class Product(
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    var id: Long? = null,
+    var name: String,
+    var price: Double,
+    var category: String
 )

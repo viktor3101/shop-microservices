@@ -1,20 +1,27 @@
 package com.vihu.shop.productservice.service
 
+import com.vihu.shop.productservice.dto.CreateProductRequest
 import com.vihu.shop.productservice.model.Product
+import com.vihu.shop.productservice.repository.ProductRepository
 import org.springframework.stereotype.Service
+import org.springframework.data.repository.findByIdOrNull
 
 @Service
-class ProductService {
+class ProductService(private val productRepository: ProductRepository) {
 
-    private val products = listOf(
-        Product(1, "Tuna steak", 8.5, "food"),
-        Product(2, "Air fryer", 120.0, "kitchen"),
-        Product(3, "Kombucha lime", 2.5, "drinks")
-    )
 
-    fun getAll(): List<Product> = products
+    fun getAll(): List<Product> = productRepository.findAll()
 
-    fun getById(id: Long): Product? = products.find { it.id == id }
+    fun getById(id: Long): Product? = productRepository.findByIdOrNull(id)
 
-    fun getByCategory(category: String): List<Product> = products.filter { it.category.equals(category, ignoreCase = true) }
+    fun getByCategory(category: String): List<Product> = productRepository.findByCategoryIgnoreCase(category)
+
+    fun create(request: CreateProductRequest): Product =
+        productRepository.save(
+            Product(
+                name = request.name,
+                price = request.price,
+                category = request.category
+            )
+        )
 }

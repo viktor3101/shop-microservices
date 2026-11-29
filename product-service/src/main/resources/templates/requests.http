@@ -1,0 +1,16 @@
+POST http://localhost:8081/products
+Content-Type: application/json
+
+{ "name": "Salmon steak", "price": 9.0, "category": "food" }
+
+###
+POST http://localhost:8081/products
+Content-Type: application/json
+
+{ "name": "Air fryer", "price": 120.0, "category": "kitchen" }
+
+###
+POST http://localhost:8081/products
+Content-Type: application/json
+
+{ "name": "Kombucha lime", "price": 2.5, "category": "drinks" }

@@ -1,0 +1,14 @@
+services:
+  product-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: products
+      POSTGRES_USER: product
+      POSTGRES_PASSWORD: product
+    ports:
+      - "5432:5432"
+    volumes:
+      - product-db-data:/var/lib/postgresql/data
+
+volumes:
+  product-db-data:
