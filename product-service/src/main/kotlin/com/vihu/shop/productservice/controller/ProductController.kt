@@ -1,0 +1,29 @@
+package com.vihu.shop.productservice.controller
+
+import com.vihu.shop.productservice.model.Product
+import com.vihu.shop.productservice.service.ProductService
+import org.springframework.http.HttpStatus
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.server.ResponseStatusException
+
+@RestController
+@RequestMapping("/products")
+class ProductController(private val productService: ProductService) {
+
+    @GetMapping
+    fun getAll(@RequestParam(required = false) category: String?): List<Product> =
+        if (category == null) productService.getAll()
+        else productService.getByCategory(category)
+
+    @GetMapping("/{id}")
+    fun getById(@PathVariable id: Long): Product = productService.getById(id) ?: throw ResponseStatusException(
+        HttpStatus.NOT_FOUND,
+        "No product with id $id exists"
+    )
+
+
+}
