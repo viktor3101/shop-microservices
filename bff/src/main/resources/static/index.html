@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <title>Shop</title>
     <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 40px auto; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+        th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
+        form { display: flex; gap: 8px; }
+        input, button { padding: 6px; }
+        td.actions { white-space: nowrap; }
+        td.actions button { margin-right: 4px; }
+        #cancel-btn { display: none; }
+
         input[type=number]::-webkit-inner-spin-button,
         input[type=number]::-webkit-outer-spin-button {
             -webkit-appearance: none;
@@ -13,81 +22,117 @@
             -moz-appearance: textfield;
             appearance: textfield;
         }
-        body {
-            font-family: sans-serif;
-            max-width: 700px;
-            margin: 40px auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 30px;
-        }
-
-        th, td {
-            border-bottom: 1px solid #ddd;
-            padding: 8px;
-            text-align: left;
-        }
-
-        form {
-            display: flex;
-            gap: 8px;
-        }
-
-        input, button {
-            padding: 6px;
-        }
     </style>
 </head>
 <body>
 <h1>Shop</h1>
 
 <table>
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Price</th>
-        <th>Category</th>
-    </tr>
-    </thead>
+    <thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Category</th><th></th></tr></thead>
     <tbody id="products"></tbody>
 </table>
 
-<h2>Add product</h2>
-<form id="add-form">
+<h2 id="form-title">Add product</h2>
+<form id="product-form">
     <input name="name" placeholder="Name" required>
     <input name="price" type="number" step="0.01" min="0.01" placeholder="Price" required>
     <input name="category" placeholder="Category" required>
-    <button type="submit">Add</button>
+    <button type="submit" id="submit-btn">Add</button>
+    <button type="button" id="cancel-btn">Cancel</button>
 </form>
 
 <script>
+    const form = document.getElementById("product-form");
+    const formTitle = document.getElementById("form-title");
+    const submitBtn = document.getElementById("submit-btn");
+    const cancelBtn = document.getElementById("cancel-btn");
+
+    // null = adding a new product, a number = editing that product
+    let editingId = null;
+    let products = [];
+
     async function loadProducts() {
         const response = await fetch("/api/products");
-        const products = await response.json();
-        document.getElementById("products").innerHTML = products.map(p =>
-            `<tr><td>${p.id}</td><td>${p.name}</td><td>${p.price}</td><td>${p.category}</td></tr>`
-        ).join("");
+        products = await response.json();
+
+        const tbody = document.getElementById("products");
+        tbody.innerHTML = "";
+        products.forEach(p => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${p.id}</td>
+                <td></td>
+                <td>${p.price}</td>
+                <td></td>
+                <td class="actions">
+                    <button onclick="startEdit(${p.id})">Edit</button>
+                    <button onclick="deleteProduct(${p.id})">Delete</button>
+                </td>`;
+            // textContent is safe for any text the user typed in
+            row.children[1].textContent = p.name;
+            row.children[3].textContent = p.category;
+            tbody.appendChild(row);
+        });
     }
 
-    document.getElementById("add-form").addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const form = event.target;
-        await fetch("/api/products", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({
-                name: form.name.value,
-                price: parseFloat(form.price.value),
-                category: form.category.value
-            })
-        });
+    function startEdit(id) {
+        const product = products.find(p => p.id === id);
+        form.name.value = product.name;
+        form.price.value = product.price;
+        form.category.value = product.category;
+
+        editingId = id;
+        formTitle.textContent = `Edit product #${id}`;
+        submitBtn.textContent = "Save";
+        cancelBtn.style.display = "inline-block";
+    }
+
+    function resetForm() {
         form.reset();
+        editingId = null;
+        formTitle.textContent = "Add product";
+        submitBtn.textContent = "Add";
+        cancelBtn.style.display = "none";
+    }
+
+    async function deleteProduct(id) {
+        if (!confirm(`Delete product #${id}?`)) return;
+
+        const response = await fetch(`/api/products/${id}`, { method: "DELETE" });
+        if (!response.ok) {
+            alert(`Could not delete product #${id} (status ${response.status})`);
+        }
+        if (editingId === id) resetForm();
+        loadProducts();
+    }
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const body = JSON.stringify({
+            name: form.name.value,
+            price: parseFloat(form.price.value),
+            category: form.category.value
+        });
+
+        const url = editingId === null ? "/api/products" : `/api/products/${editingId}`;
+        const method = editingId === null ? "POST" : "PUT";
+
+        const response = await fetch(url, {
+            method: method,
+            headers: { "Content-Type": "application/json" },
+            body: body
+        });
+
+        if (!response.ok) {
+            alert(`Request failed (status ${response.status})`);
+        }
+
+        resetForm();
         loadProducts();
     });
+
+    cancelBtn.addEventListener("click", resetForm);
 
     loadProducts();
 </script>

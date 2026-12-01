@@ -1,0 +1,13 @@
+PUT http://localhost:8080/api/products/1
+Content-Type: application/json
+
+{ "name": "Salmon steak", "price": 11.0, "category": "food" }
+
+###
+PUT http://localhost:8080/api/products/99
+Content-Type: application/json
+
+{ "name": "Ghost", "price": 1.0, "category": "none" }
+
+###
+DELETE http://localhost:8080/api/products/99
