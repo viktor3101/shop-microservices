@@ -1,6 +1,6 @@
 package com.vihu.shop.productservice.dto
 
-data class CreateProductRequest(
+data class ProductRequest(
     val name: String,
     val price: Double,
     val category: String

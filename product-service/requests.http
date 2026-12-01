@@ -14,3 +14,11 @@ POST http://localhost:8081/products
 Content-Type: application/json
 
 { "name": "Kombucha lime", "price": 2.5, "category": "drinks" }
+###
+PUT http://localhost:8081/products/1
+Content-Type: application/json
+
+{ "name": "Salmon steak", "price": 10.5, "category": "food" }
+
+###
+DELETE http://localhost:8081/products/4

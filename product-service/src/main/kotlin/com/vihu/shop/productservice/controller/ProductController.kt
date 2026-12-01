@@ -1,12 +1,14 @@
 package com.vihu.shop.productservice.controller
 
-import com.vihu.shop.productservice.dto.CreateProductRequest
+import com.vihu.shop.productservice.dto.ProductRequest
 import com.vihu.shop.productservice.model.Product
 import com.vihu.shop.productservice.service.ProductService
 import org.springframework.http.HttpStatus
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
@@ -31,7 +33,24 @@ class ProductController(private val productService: ProductService) {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    fun create(@RequestBody request: CreateProductRequest): Product =
+    fun create(@RequestBody request: ProductRequest): Product =
         productService.create(request)
 
+
+    @PutMapping("/{id}")
+    fun update(@PathVariable id: Long, @RequestBody request: ProductRequest): Product =
+        productService.update(id, request) ?: throw ResponseStatusException(
+            HttpStatus.NOT_FOUND,
+            "No product with id $id exists"
+        )
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun delete(@PathVariable id: Long) {
+        val itemDeleted: Boolean = productService.delete(id)
+        if (!itemDeleted) throw ResponseStatusException(
+            HttpStatus.NOT_FOUND,
+            "No product with id $id exists"
+        )
+    }
 }
